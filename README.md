@@ -48,6 +48,7 @@ untapped rooftop solar potential in Switzerland.
 | Where do the labels come from? | **We label ourselves**, one image per roof surface | The BFE register is not reliable enough on roof level (see notebook 04). |
 | Training data | **Rapperswil-Jona** (SG) and **Lutry** (VD) | Neighbours of the control municipalities with the same flight year, so the images look alike. |
 | Test data | **Uznach** and **Pully** | The control municipalities from the project description. Never used for training. |
+| Framework | **Plain PyTorch** (no Keras) | Keras 3 with the PyTorch backend was tested (notebook 00b): on the Apple GPU one training step took about 3,500× longer than with plain PyTorch. Keras with TensorFlow would need `tensorflow-metal`, which lags behind. |
 | Compute | Everything **local** (Apple M4 Pro, PyTorch with MPS) | No cluster access, so the project is scaled down where needed. |
 
 ---
@@ -61,6 +62,15 @@ committed together with their outputs.
 ### 00 – Setup ✅
 **What:** Checks Python and package versions, the GPU (Apple MPS), the config and the folder structure.
 **Why:** Everything runs locally, so we make sure that the environment works before we start.
+
+### 00b – Keras Spike ✅
+**What:** Short experiment before notebook 05: can we use **Keras 3 with the PyTorch backend** instead of plain PyTorch?
+We use Keras in another module, so this would have been a useful overlap. The notebook sets up Keras, loads EfficientNetB0
+(Keras has no pretrained ResNet18), trains a small head on a frozen base network and times Keras vs. plain PyTorch on MPS and CPU.
+**Result:** One training step with 8 images takes 0.02 s with plain PyTorch on MPS, 0.73 s with PyTorch on the CPU,
+0.79 s with Keras on the CPU and **71 s with Keras on MPS**.
+**Decision:** We stay with plain PyTorch and ResNet18. Keras on MPS is not usable, and Keras on the CPU would be about
+40× slower than PyTorch on MPS. That's why Keras is not in `requirements.txt`.
 
 ### 01 – Data Acquisition ✅
 **What:** Downloads all raw data automatically: municipality boundaries (swissBOUNDARIES3D), roof surfaces from
