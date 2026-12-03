@@ -10,14 +10,14 @@ DF_UID,label,municipality,path
 19339590,1,lutry,../data/processed/crops/lutry/unsorted/19339590.png
 19346744,0,lutry,../data/processed/crops/lutry/unsorted/19346744.png
 19346321,1,lutry,../data/processed/crops/lutry/unsorted/19346321.png
-17923868,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17923868.png
+17923879,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17923879.png
 19339576,0,lutry,../data/processed/crops/lutry/unsorted/19339576.png
 19323953,0,lutry,../data/processed/crops/lutry/unsorted/19323953.png
 17924597,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17924597.png
 19333470,0,lutry,../data/processed/crops/lutry/unsorted/19333470.png
 19346555,0,lutry,../data/processed/crops/lutry/unsorted/19346555.png
 19339335,0,lutry,../data/processed/crops/lutry/unsorted/19339335.png
-17931276,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17931276.png
+17931251,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17931251.png
 19323978,0,lutry,../data/processed/crops/lutry/unsorted/19323978.png
 19339186,0,lutry,../data/processed/crops/lutry/unsorted/19339186.png
 19346391,0,lutry,../data/processed/crops/lutry/unsorted/19346391.png
@@ -37,7 +37,7 @@ DF_UID,label,municipality,path
 17895003,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17895003.png
 17900388,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17900388.png
 19345845,1,lutry,../data/processed/crops/lutry/unsorted/19345845.png
-17927783,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17927783.png
+17927782,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17927782.png
 17914932,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17914932.png
 18702841,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18702841.png
 18701274,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18701274.png
@@ -63,7 +63,7 @@ DF_UID,label,municipality,path
 17903731,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17903731.png
 19333495,0,lutry,../data/processed/crops/lutry/unsorted/19333495.png
 18704506,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18704506.png
-17920175,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17920175.png
+17920157,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17920157.png
 19318164,0,lutry,../data/processed/crops/lutry/unsorted/19318164.png
 17899875,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17899875.png
 17900266,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17900266.png
@@ -77,7 +77,7 @@ DF_UID,label,municipality,path
 17889095,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17889095.png
 19372223,0,lutry,../data/processed/crops/lutry/unsorted/19372223.png
 19346028,0,lutry,../data/processed/crops/lutry/unsorted/19346028.png
-17924818,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17924818.png
+17924865,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17924865.png
 17891005,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17891005.png
 19346681,0,lutry,../data/processed/crops/lutry/unsorted/19346681.png
 19354936,0,lutry,../data/processed/crops/lutry/unsorted/19354936.png
@@ -88,7 +88,7 @@ DF_UID,label,municipality,path
 19386856,1,lutry,../data/processed/crops/lutry/unsorted/19386856.png
 19333754,0,lutry,../data/processed/crops/lutry/unsorted/19333754.png
 19346346,1,lutry,../data/processed/crops/lutry/unsorted/19346346.png
-17927787,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17927787.png
+17927783,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17927783.png
 17895751,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17895751.png
 17900144,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17900144.png
 17899186,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17899186.png
@@ -123,7 +123,7 @@ DF_UID,label,municipality,path
 18701220,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18701220.png
 19355317,0,lutry,../data/processed/crops/lutry/unsorted/19355317.png
 18710595,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18710595.png
-17921022,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17921022.png
+17921020,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17921020.png
 18702894,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18702894.png
 19355246,0,lutry,../data/processed/crops/lutry/unsorted/19355246.png
 19327743,0,lutry,../data/processed/crops/lutry/unsorted/19327743.png
@@ -154,7 +154,7 @@ DF_UID,label,municipality,path
 17890665,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17890665.png
 19355145,0,lutry,../data/processed/crops/lutry/unsorted/19355145.png
 17903064,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17903064.png
-17931368,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17931368.png
+17931389,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17931389.png
 19338627,0,lutry,../data/processed/crops/lutry/unsorted/19338627.png
 19346667,0,lutry,../data/processed/crops/lutry/unsorted/19346667.png
 19363090,0,lutry,../data/processed/crops/lutry/unsorted/19363090.png
@@ -191,9 +191,9 @@ DF_UID,label,municipality,path
 17889108,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17889108.png
 19322063,0,lutry,../data/processed/crops/lutry/unsorted/19322063.png
 19399170,0,lutry,../data/processed/crops/lutry/unsorted/19399170.png
-17921185,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17921185.png
+17921210,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17921210.png
 18706555,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18706555.png
-17911798,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17911798.png
+17911797,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17911797.png
 19327613,0,lutry,../data/processed/crops/lutry/unsorted/19327613.png
 19339098,0,lutry,../data/processed/crops/lutry/unsorted/19339098.png
 19324016,0,lutry,../data/processed/crops/lutry/unsorted/19324016.png
@@ -220,7 +220,7 @@ DF_UID,label,municipality,path
 17927541,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17927541.png
 19345786,0,lutry,../data/processed/crops/lutry/unsorted/19345786.png
 19346221,0,lutry,../data/processed/crops/lutry/unsorted/19346221.png
-17920537,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17920537.png
+17920589,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17920589.png
 17906783,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17906783.png
 17890998,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17890998.png
 19327838,0,lutry,../data/processed/crops/lutry/unsorted/19327838.png
@@ -238,7 +238,7 @@ DF_UID,label,municipality,path
 19324127,0,lutry,../data/processed/crops/lutry/unsorted/19324127.png
 17911453,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17911453.png
 17921023,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17921023.png
-17923879,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17923879.png
+17923868,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17923868.png
 19339439,0,lutry,../data/processed/crops/lutry/unsorted/19339439.png
 18713946,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18713946.png
 17903599,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17903599.png
@@ -246,7 +246,7 @@ DF_UID,label,municipality,path
 19354976,0,lutry,../data/processed/crops/lutry/unsorted/19354976.png
 17900174,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17900174.png
 19321905,0,lutry,../data/processed/crops/lutry/unsorted/19321905.png
-17920580,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17920580.png
+17920537,1,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17920537.png
 17899840,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17899840.png
 18713758,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18713758.png
 19379679,0,lutry,../data/processed/crops/lutry/unsorted/19379679.png
@@ -280,7 +280,7 @@ DF_UID,label,municipality,path
 19354894,0,lutry,../data/processed/crops/lutry/unsorted/19354894.png
 19346313,0,lutry,../data/processed/crops/lutry/unsorted/19346313.png
 19323936,0,lutry,../data/processed/crops/lutry/unsorted/19323936.png
-17920303,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17920303.png
+17920416,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17920416.png
 19327924,0,lutry,../data/processed/crops/lutry/unsorted/19327924.png
 17899109,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17899109.png
 19355295,0,lutry,../data/processed/crops/lutry/unsorted/19355295.png
@@ -367,7 +367,7 @@ DF_UID,label,municipality,path
 19354699,0,lutry,../data/processed/crops/lutry/unsorted/19354699.png
 19333189,0,lutry,../data/processed/crops/lutry/unsorted/19333189.png
 18715926,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18715926.png
-17923915,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17923915.png
+17923969,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17923969.png
 17928029,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17928029.png
 17898049,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/17898049.png
 19327732,0,lutry,../data/processed/crops/lutry/unsorted/19327732.png
@@ -377,7 +377,7 @@ DF_UID,label,municipality,path
 19339102,0,lutry,../data/processed/crops/lutry/unsorted/19339102.png
 19324241,0,lutry,../data/processed/crops/lutry/unsorted/19324241.png
 19346936,0,lutry,../data/processed/crops/lutry/unsorted/19346936.png
-18706519,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18706519.png
+18706524,0,rapperswil-jona,../data/processed/crops/rapperswil-jona/unsorted/18706524.png
 19321709,0,lutry,../data/processed/crops/lutry/unsorted/19321709.png
 19327970,1,lutry,../data/processed/crops/lutry/unsorted/19327970.png
 19321499,0,lutry,../data/processed/crops/lutry/unsorted/19321499.png
