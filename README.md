@@ -43,12 +43,12 @@ untapped rooftop solar potential in Switzerland.
 | --- | --- | --- |
 | What does the model predict? | **One roof surface → PV yes / no** (image classification) | The objective is "does this roof have PV?". A classification per sonnendach roof surface can be linked directly to sonnendach (`DF_UID`). Pixel-wise segmentation would need hand-drawn masks. |
 | Which model? | **ResNet18**, pretrained on ImageNet (torchvision) | Small enough to train on a laptop, well documented, easy to explain. |
-| What do we train ourselves? | **Partial weights, in 3 stages** (see notebooks 05 / 06) | The goal of the module: understand CV and show how training more of the weights ourselves improves the model. |
+| What do we train ourselves? | **Partial weights, in 3 stages** (see notebooks 06 / 07) | The goal of the module: understand CV and show how training more of the weights ourselves improves the model. |
 | Which images? | **SWISSIMAGE 10 cm** (swisstopo), newest flight year | Highest free resolution in Switzerland. Even small PV plants are visible. |
 | Where do the labels come from? | **We label ourselves**, one image per roof surface | The BFE register is not reliable enough on roof level (see notebook 04). |
 | Training data | **Rapperswil-Jona** (SG) and **Lutry** (VD) | Neighbours of the control municipalities with the same flight year, so the images look alike. |
 | Test data | **Uznach** and **Pully** | The control municipalities from the project description. Never used for training. |
-| Framework | **Plain PyTorch** (no Keras) | Keras 3 with the PyTorch backend was tested (notebook 00b): on the Apple GPU one training step took about 3,500× longer than with plain PyTorch. Keras with TensorFlow would need `tensorflow-metal`, which lags behind. |
+| Framework | **Plain PyTorch** (no Keras) | Keras 3 with the PyTorch backend was tested (notebook 05). Plain PyTorch was fast on the Apple GPU in both of our runs, Keras only in one of them. Keras also has no pretrained ResNet18. |
 | Compute | Everything **local** (Apple M4 Pro, PyTorch with MPS) | No cluster access, so the project is scaled down where needed. |
 
 ---
@@ -62,15 +62,6 @@ committed together with their outputs.
 ### 00 – Setup ✅
 **What:** Checks Python and package versions, the GPU (Apple MPS), the config and the folder structure.
 **Why:** Everything runs locally, so we make sure that the environment works before we start.
-
-### 00b – Keras Spike ✅
-**What:** Short experiment before notebook 05: can we use **Keras 3 with the PyTorch backend** instead of plain PyTorch?
-We use Keras in another module, so this would have been a useful overlap. The notebook sets up Keras, loads EfficientNetB0
-(Keras has no pretrained ResNet18), trains a small head on a frozen base network and times Keras vs. plain PyTorch on MPS and CPU.
-**Result:** One training step with 8 images takes 0.02 s with plain PyTorch on MPS, 0.73 s with PyTorch on the CPU,
-0.79 s with Keras on the CPU and **71 s with Keras on MPS**.
-**Decision:** We stay with plain PyTorch and ResNet18. Keras on MPS is not usable, and Keras on the CPU would be about
-40× slower than PyTorch on MPS. That's why Keras is not in `requirements.txt`.
 
 ### 01 – Data Acquisition ✅
 **What:** Downloads all raw data automatically: municipality boundaries (swissBOUNDARIES3D), roof surfaces from
@@ -103,7 +94,7 @@ surface (everything outside the roof polygon is black) and saves a sample as PNG
 - A random sample would contain only ~10 % PV, so half of the sample comes from buildings with a PV plant in the register
   ("register pool"), the other half from buildings without ("other pool"). Which pool an image comes from is not visible while labeling.
 
-### 04 – Labeling and Data Split 🔄 *in progress*
+### 04 – Labeling and Data Split ✅
 **What:** A small labeling tool in the notebook: it shows one image after the other, you type `1` (PV), `0` (no PV),
 `2` (unclear) or `q` (stop). Every answer is saved right away to `data/labels/labels_<municipality>.csv`, so you can
 stop and continue later. Afterwards the labels are split into train / validation / test.
@@ -112,35 +103,61 @@ stop and continue later. Afterwards the labels are split into train / validation
 - Label rule: `1` as soon as modules are visible on *this* roof surface. `2` for solar thermal or when unsure.
   `0` if only the neighbour roof has modules.
 - Split: Rapperswil-Jona + Lutry → train / val (80 / 20, stratified). Uznach + Pully → test. Label `2` is dropped.
-**Status:**
-- ✅ Lutry (1000 images: 165 PV, 808 no PV, 27 unclear)
-- ✅ Pully (400 images: 56 PV, 342 no PV, 2 unclear)
-- ⏳ Rapperswil-Jona (1000 images) and Uznach (400 images) still to label
-**First finding:** Even though half of the images come from buildings with PV in the register, only ~15 % of the roof
-surfaces really show PV. A building usually has several roof surfaces and PV is only on some of them.
-→ The classes are **imbalanced** (about 1 PV : 5 no PV), which we have to handle in training.
+**Result:** All 2'800 images are labeled:
 
-### 05 – Model and Stage A ⏭️ *next*
+| Municipality | PV | no PV | unclear |
+| --- | --- | --- | --- |
+| Rapperswil-Jona | 110 | 874 | 16 |
+| Lutry | 165 | 808 | 27 |
+| Uznach | 42 | 355 | 3 |
+| Pully | 56 | 342 | 2 |
+
+Split: 1565 train, 392 validation and 795 test images.
+
+**Finding:** Even though half of the images come from buildings with PV in the register, only ~13 % of the roof
+surfaces really show PV. A building usually has several roof surfaces and PV is only on some of them.
+→ The classes are **imbalanced** (about 1 PV : 6 no PV), which we have to handle in training.
+
+### 05 – Keras Spike ✅
+**What:** Short experiment before we build the model: can we use **Keras 3 with the PyTorch backend** instead of plain PyTorch?
+We use Keras in another module, so this would have been a useful overlap. The notebook sets up Keras, loads EfficientNetB0
+(Keras has no pretrained ResNet18), trains a small head on a frozen base network and times Keras vs. plain PyTorch on MPS and CPU.
+**Result:** Time for one training step with 8 images. Both runs used Keras 3.15.1 and PyTorch 2.15.0:
+
+| Variant | Run 1 | Run 2 |
+| --- | --- | --- |
+| PyTorch, MPS | 0.02 s | 0.03 s |
+| PyTorch, CPU | 0.73 s | 1.32 s |
+| Keras, CPU | 0.79 s | 1.29 s |
+| Keras, MPS | **71.08 s** | **0.10 s** |
+
+Keras on MPS was extremely slow in run 1, but only about 3× slower than plain PyTorch in run 2. We don't know the reason.
+
+**Decision:** We stay with plain PyTorch and ResNet18, because PyTorch on MPS is fast in both runs.
+That's why Keras is not in `requirements.txt` (to rerun this notebook: `pip install keras`).
+The spike says nothing about model quality: it only trained for 3 epochs on 256 images.
+
+### 06 – Model and Stage A ⏭️ *next*
 **Plan:** Load the labeled images with a simple PyTorch `Dataset` (resize to 224 × 224, ImageNet normalisation,
 simple augmentation: flips and 90° rotations, which is fine for top-down images).
 Take ResNet18 pretrained on ImageNet, replace the last layer with a new one for 2 classes.
 **Stage A:** freeze the whole network, train **only the new last layer**. This is our baseline.
 Handle the class imbalance with a weighted loss. Report accuracy, precision, recall and F1 on the validation set
-(accuracy alone is misleading with 85 % "no PV").
+(accuracy alone is misleading with 86 % "no PV").
 
-### 06 – Stages B and C (training more weights) 📋 *planned*
+### 07 – Stages B and C (training more weights) 📋 *planned*
 **Plan:**
 - **Stage B:** additionally unfreeze the last ResNet block (`layer4`) and train it.
 - **Stage C:** unfreeze everything and fine-tune the whole network with a small learning rate.
 Compare A, B and C on the validation set: how much does it help to train more of the weights ourselves?
 The best model is saved to `results/models/`.
 
-### 07 – Evaluation in Uznach and Pully 📋 *planned*
+### 08 – Evaluation in Uznach and Pully 📋 *planned*
 **Plan:** Evaluate the best model on the test sets of Uznach and Pully (never seen in training).
 Compare east vs. west. Look at errors (false positives, e.g. solar thermal or skylights; false negatives, e.g. dark roofs).
 Use **Grad-CAM** to show which image regions the network looks at.
 
-### 08 – Linking to sonnendach.ch and Untapped Potential 📋 *planned*
+### 09 – Linking to sonnendach.ch and Untapped Potential 📋 *planned*
 **Plan:** Run the model on **all** roof surfaces of Uznach and Pully. Link the predictions to sonnendach (`DF_UID`),
 show on a map which suitable roofs (class 4–5) already have PV and which are still unused,
 and estimate the untapped potential (kWh / year from sonnendach). Discuss limitations
@@ -158,7 +175,7 @@ and estimate the untapped potential (kWh / year from sonnendach). Discuss limita
 │   ├── interim/         # roofs and register cut to the municipalities (not in git)
 │   ├── processed/crops/ # roof images per municipality (not in git)
 │   └── labels/          # our labels as CSV (in git)
-├── notebooks/           # 00–08, see above
+├── notebooks/           # 00–09, see above
 ├── src/                 # small shared helpers (config, seed, device)
 └── results/             # figures, metrics (in git), models (not in git)
 ```
