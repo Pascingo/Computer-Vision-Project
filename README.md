@@ -131,9 +131,13 @@ We use Keras in another module, so this would have been a useful overlap. The no
 | Keras, CPU | 0.79 s | 1.29 s |
 | Keras, MPS | **71.08 s** | **0.10 s** |
 
-Keras on MPS was extremely slow in run 1, but only about 3× slower than plain PyTorch in run 2. We don't know the reason.
+Keras on MPS was extremely slow in run 1, but only about 3× slower than plain PyTorch in run 2. Same versions, same code.
+Run 1 was a kernel that had been running for hours (also overnight) with several models built in it, and it got slower during the session;
+run 2 was a fresh kernel. Most likely the state of the kernel and the GPU memory was the problem, not Keras itself (not proven).
+Lesson: restart the kernel before timings and long trainings.
 
-**Decision:** We stay with plain PyTorch and ResNet18, because PyTorch on MPS is fast in both runs.
+**Decision:** We stay with plain PyTorch and ResNet18: PyTorch on MPS was fast in both runs, Keras is about 3× slower even
+in the good run and can slow down massively, and Keras has no pretrained ResNet18.
 That's why Keras is not in `requirements.txt` (to rerun this notebook: `pip install keras`).
 The spike says nothing about model quality: it only trained for 3 epochs on 256 images.
 
