@@ -141,22 +141,41 @@ in the good run and can slow down massively, and Keras has no pretrained ResNet1
 That's why Keras is not in `requirements.txt` (to rerun this notebook: `pip install keras`).
 The spike says nothing about model quality: it only trained for 3 epochs on 256 images.
 
-### 06 – Model and Stage A ⏭️ *next*
-**Plan:** Load the labeled images with a simple PyTorch `Dataset` (resize to 224 × 224, ImageNet normalisation,
-simple augmentation: flips and 90° rotations, which is fine for top-down images).
-Take ResNet18 pretrained on ImageNet, replace the last layer with a new one for 2 classes.
-**Stage A:** freeze the whole network, train **only the new last layer**. This is our baseline.
-Handle the class imbalance with a weighted loss. Report accuracy, precision, recall and F1 on the validation set
-(accuracy alone is misleading with 86 % "no PV").
+### 06 – Model and Stage A ✅
+**What:** A PyTorch `Dataset` loads the labeled crops: padded with black to a square, resized to 224 × 224, ImageNet normalisation.
+Training images are augmented (flips, rotations up to 90°, brightness). ResNet18, pretrained on ImageNet, gets a new last layer
+for 2 classes. **Stage A:** the whole network is frozen, only the new last layer is trained (1,026 weights, Adam, learning rate 0.001,
+20 epochs). The epoch with the lowest validation loss is saved to `results/models/stage_a.pt`.
+**Why / decisions:**
+- Padding instead of stretching: long roofs keep their shape.
+- No contrast change in the augmentation: it would turn the black background grey.
+- Weighted loss: a mistake on a PV image counts about 6 times more, because only ~14 % of the training images show PV.
+- The model stays in `eval()` mode during training, so the BatchNorm statistics of the frozen network don't change.
+**Result (validation data):** accuracy 0.908, precision 0.623, recall 0.873, F1 0.727. The model finds 48 of 55 PV roofs,
+but raises 29 false alarms (often solar thermal or roofs that are hard to judge, even for us).
+**Finding:** The first training run was much worse (best validation loss 0.382). Part of the labels was shifted by one image
+(Uznach and Rapperswil-Jona from about row 552). After the correction in notebook 04 the best validation loss is 0.240.
 
-### 07 – Stages B and C (training more weights) 📋 *planned*
-**Plan:**
-- **Stage B:** additionally unfreeze the last ResNet block (`layer4`) and train it.
-- **Stage C:** unfreeze everything and fine-tune the whole network with a small learning rate.
-Compare A, B and C on the validation set: how much does it help to train more of the weights ourselves?
-The best model is saved to `results/models/`.
+### 07 – Stages B and C (training more weights) ✅
+**What:** **Stage B:** starting from stage A, also `layer4` is trained (8.4 M weights, learning rate 0.0001, 15 epochs).
+**Stage C:** starting from the best epoch of B, all layers are trained (11.2 M weights, learning rate 0.00001, 15 epochs).
+The best model of each stage is compared with the same four metrics (`results/metrics/stages.csv`).
+**Result (validation data, 392 images, 55 with PV):**
 
-### 08 – Evaluation in Uznach and Pully 📋 *planned*
+| Stage | Trained weights | PV found | False alarms | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | 1,026 | 48 | 29 | 0.623 | 0.873 | 0.727 |
+| **B** | 8.4 M | 47 | **13** | **0.783** | 0.855 | **0.817** |
+| C | 11.2 M | **51** | 27 | 0.654 | **0.927** | 0.767 |
+
+**Finding:** Training the last block (B) helps clearly, training all layers (C) doesn't help further. Overfitting grows with the
+number of trained weights, because we only have 1,565 training images. C has the lowest validation loss but not the best F1:
+the weighted loss rewards a model that says "PV" more often.
+**Decision:** We use **stage B** for the test: best F1, fewest mistakes in total. C has too many false alarms, which would make
+free roofs look used and underestimate the untapped potential in notebook 09.
+The models are not in git (about 45 MB each); running notebooks 06 and 07 again gives the same results (seed 42).
+
+### 08 – Evaluation in Uznach and Pully ⏭️ *next*
 **Plan:** Evaluate the best model on the test sets of Uznach and Pully (never seen in training).
 Compare east vs. west. Look at errors (false positives, e.g. solar thermal or skylights; false negatives, e.g. dark roofs).
 Use **Grad-CAM** to show which image regions the network looks at.
