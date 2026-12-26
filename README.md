@@ -87,7 +87,7 @@ federal building ID (EGID). Shows single buildings on the aerial image.
 **Why:** To check whether the project is feasible and how good the register is as a reference.
 **Findings:**
 - PV plants are clearly visible at 10 cm resolution, also small ones.
-- The register is **not a reliable ground truth**: in Pully 102 of 302 plants were built after the flight,
+- The register is **not a reliable ground truth**: in Pully 110 of 310 plants were built after the flight year,
   20–30 % of the register EGIDs are not found in sonnendach, and sometimes the EGID points to the wrong building.
 - → We need our own labels.
 
@@ -177,12 +177,14 @@ Training images are augmented (flips, rotations up to 90°, brightness). ResNet1
 **Why:** A small PV installation covers only a few positions, so its signal could be diluted by the average.
 **How:** From here on, every variant is trained with **3 different seeds** and we report mean and standard deviation,
 because the results change from run to run. We compare AUC and PR-AUC, which don't depend on the threshold, and F1.
-**Result:** _TODO_
+**Result:** The effect is small. Max pooling is slightly better than average pooling (PR-AUC 0.933 vs. 0.928), using both
+together doesn't help. We keep average pooling as our baseline.
 
 ### 09 – Experiment 2: Input and Resolution
 **What:** We compare **stretching** with **padding** at 224 pixels, and padding with **160, 224 and 320** pixels.
 **Why:** Stretching distorts the modules, padding makes long roofs small. The input size decides how many pixels a module covers.
-**Result:** _TODO_
+**Result:** 320 pixels is the best input size (PR-AUC 0.939 vs. 0.928 for the baseline). Surprisingly, stretching has a better
+AUC and PR-AUC than padding at 224 pixels, but a lower F1.
 
 ### 10 – Experiment 3: Roof Mask as 4th Input Channel
 **What:** New images where the surroundings of the roof are visible, plus a **mask** that marks our roof surface.
@@ -191,14 +193,16 @@ the weights for the mask start at 0. We compare three variants: masked roof (as 
 surroundings with mask.
 **Why:** With surroundings, PV on a neighbouring roof is visible too. The mask tells the network which roof is meant,
 which matches our label rule from notebook 04.
-**Result:** _TODO_
+**Result:** Without the mask, the PR-AUC falls from 0.928 to 0.898. With the mask it goes back up to 0.924. Compared to the
+baseline, the AUC is better (0.986 vs. 0.975), but the PR-AUC and F1 are slightly lower.
 
 ### 11 – Combining the Best Variants
 **What:** Starting from "surroundings + mask", we add 320 × 320 pixels and then max pooling, step by step.
 **Why:** To see if the improvements add up, and to choose the final model on the validation data.
 **Decision:** Final model = surroundings + mask, 320 × 320 pixels, average pooling. Max pooling brought no clear improvement,
 so we take the simpler network.
-**Result:** _TODO_
+**Result:** The mask and 320 pixels work well together: the PR-AUC rises to 0.955 (baseline 0.928) and the F1 to 0.860
+(baseline 0.838).
 
 ### 12 – Test in Uznach and Pully
 **What:** The final model (3 seeds) is tested on the two control municipalities, together and separately (east vs. west).
@@ -206,83 +210,106 @@ One threshold for all seeds (0.60) is chosen on the validation data before looki
 **Why / decisions:** Our test sample contains more PV than reality, because half of it comes from the register pool.
 Every test roof gets a weight (size of its pool / number of roofs drawn from it), so we can estimate precision and recall
 for all roofs of the municipality.
-**Result:** _TODO_
+**Result:** The model finds 87 % of the PV roofs in our test sample, and 70 % of its PV predictions are correct (F1 0.779).
+In Uznach it finds more PV roofs, in Pully it has fewer false alarms. Corrected for the real PV share, the precision is about
+0.62 in Uznach and 0.52 in Pully.
 
 ### 13 – Double Labeling
 **What:** Each of us labeled images of the other a second time, without seeing the first label:
 100 random roofs and 40 roofs where the final model was wrong. We calculate the agreement and Cohen's kappa.
 **Why:** All results depend on our own labels, so we have to know how reliable they are.
 We did not change the test labels afterwards, because we only checked the errors of the model.
-**Result:** _TODO_
+**Result:** We agree on 96 % of the random roofs (Cohen's kappa 0.92). For 10 of the 35 model errors with a clear second label,
+the second label agrees with the model, so some of these errors could be wrong labels.
 
 ### 14 – Grad-CAM
 **What:** Heatmaps show which parts of the image are important for the decision "PV". We also measure
 which share of the heat is on the marked roof, for hits, false alarms and missed roofs.
 **Why:** To check if the network really looks at the modules and to understand the false alarms.
-**Result:** _TODO_
+**Result:** For correct hits, 72 % of the heat is on the marked roof, for false alarms only 54 %. The network looks at the
+modules, but it is sometimes confused by PV on neighbouring roofs.
 
 ### 15 – Linking to sonnendach.ch
 **What:** The final model runs on **all** 15,006 roof surfaces ≥ 10 m² of Uznach and Pully. The predictions are linked to the
 suitability class and the possible electricity production from sonnendach.ch. A map shows which roofs have PV
 and which suitable roofs (class 4–5) are still free.
 **Why:** This is the goal of the project: finding suitable roofs that are not used yet.
-**Result:** _TODO_
+**Result:** 1,540 of 1,791 suitable roofs in Uznach and 4,418 of 4,792 in Pully are still free according to the model.
+They could produce about 105 GWh per year.
 
 ---
 
 ## 4. Results
 
-> _TODO: 2–3 sentences with the most important result._
+> Our final model finds 87 % of the PV roofs in two municipalities it has never seen (F1 0.779, AUC 0.976), but about 30 % of its
+> PV predictions in the test sample are wrong. According to the model, about 75 % of the solar potential on suitable roofs in Uznach
+> and 87 % in Pully is still unused, together about 105 GWh per year. This is a rough estimate: it is good enough for an overview
+> of a municipality, but single roofs should be checked by eye.
 
 ### Effect of the network changes (validation data, mean ± standard deviation over 3 seeds)
 
 | Variant | AUC | PR-AUC | F1 (threshold 0.5) | Notebook |
 | --- | --- | --- | --- | --- |
-| Baseline (masked roof, 224, average pooling) | _TODO_ | _TODO_ | _TODO_ | 08 |
-| Max pooling | _TODO_ | _TODO_ | _TODO_ | 08 |
-| Average + max pooling | _TODO_ | _TODO_ | _TODO_ | 08 |
-| Stretched, 224 | _TODO_ | _TODO_ | _TODO_ | 09 |
-| Padded, 160 | _TODO_ | _TODO_ | _TODO_ | 09 |
-| Padded, 320 | _TODO_ | _TODO_ | _TODO_ | 09 |
-| Surroundings without mask, 224 | _TODO_ | _TODO_ | _TODO_ | 10 |
-| Surroundings + mask, 224 | _TODO_ | _TODO_ | _TODO_ | 10 |
-| **Surroundings + mask, 320 (final model)** | _TODO_ | _TODO_ | _TODO_ | 11 |
-| Surroundings + mask, 320, max pooling | _TODO_ | _TODO_ | _TODO_ | 11 |
+| Baseline (masked roof, 224, average pooling) | 0.975 ± 0.001 | 0.928 ± 0.005 | 0.838 ± 0.048 | 08 |
+| Max pooling | 0.981 ± 0.006 | 0.933 ± 0.004 | 0.851 ± 0.012 | 08 |
+| Average + max pooling | 0.980 ± 0.003 | 0.924 ± 0.007 | 0.814 ± 0.037 | 08 |
+| Stretched, 224 | 0.983 ± 0.002 | 0.937 ± 0.010 | 0.813 ± 0.029 | 09 |
+| Padded, 160 | 0.978 ± 0.001 | 0.930 ± 0.012 | 0.814 ± 0.047 | 09 |
+| Padded, 320 | 0.984 ± 0.003 | 0.939 ± 0.002 | 0.862 ± 0.010 | 09 |
+| Surroundings without mask, 224 | 0.983 ± 0.001 | 0.898 ± 0.007 | 0.820 ± 0.034 | 10 |
+| Surroundings + mask, 224 | 0.986 ± 0.001 | 0.924 ± 0.003 | 0.824 ± 0.020 | 10 |
+| **Surroundings + mask, 320 (final model)** | 0.992 ± 0.001 | 0.955 ± 0.005 | 0.860 ± 0.019 | 11 |
+| Surroundings + mask, 320, max pooling | 0.993 ± 0.001 | 0.955 ± 0.004 | 0.872 ± 0.015 | 11 |
 
-_TODO: explain the effect of each change in one sentence._
+- **Pooling:** has only a small effect. Max pooling is slightly better, but the difference could be chance.
+- **Input size:** 320 pixels is better than 224, probably because the modules cover more pixels.
+- **Stretching:** gives a better AUC and PR-AUC than padding at 224 pixels, but a lower F1.
+- **Surroundings:** without a mask, the PR-AUC gets worse, probably because the network also reacts to PV on neighbouring roofs.
+- **Mask:** tells the network which roof is meant and corrects most of this drop.
+- **Combination:** mask and 320 pixels together have a clearly better AUC and PR-AUC than each change alone. The F1 is about the
+  same as with 320 pixels alone. Max pooling on top brings no clear improvement.
+
+The validation data has only 55 PV roofs and we used 3 seeds, so small differences are not reliable.
 
 ### Test in the control municipalities (mean ± standard deviation over 3 seeds)
 
 | Municipality | AUC | PR-AUC | Precision | Recall | F1 | Precision (real PV share) | Recall (real PV share) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Uznach | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
-| Pully | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
-| Both | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | – | – |
+| Uznach | 0.987 ± 0.001 | 0.919 ± 0.002 | 0.632 ± 0.034 | 0.944 ± 0.027 | 0.756 ± 0.017 | 0.618 ± 0.039 | 0.923 ± 0.022 |
+| Pully | 0.971 ± 0.003 | 0.881 ± 0.005 | 0.780 ± 0.013 | 0.821 ± 0.000 | 0.800 ± 0.007 | 0.520 ± 0.053 | 0.547 ± 0.065 |
+| Both | 0.976 ± 0.002 | 0.883 ± 0.003 | 0.703 ± 0.026 | 0.874 ± 0.012 | 0.779 ± 0.012 | – | – |
 
 ### Reliability of our labels
 
 | Agreement | Cohen's kappa |
 | --- | --- |
-| _TODO_ | _TODO_ |
+| 96 % (93 of 97 random roofs) | 0.92 |
 
 ### Untapped potential (suitability class 4–5)
 
 | Municipality | Suitable roofs | Without PV (model) | Free potential (GWh / year) |
 | --- | --- | --- | --- |
-| Uznach | _TODO_ | _TODO_ | _TODO_ |
-| Pully | _TODO_ | _TODO_ | _TODO_ |
+| Uznach | 1,791 | 1,540 | 32.0 |
+| Pully | 4,792 | 4,418 | 73.3 |
 
 ---
 
 ## 5. Limitations
 
-- **Data split:** _TODO_
-- **Label quality:** _TODO_
-- **Small test sample:** _TODO_
-- **Typical errors of the model:** _TODO_
-- **Age of the aerial images:** _TODO_
-- **Estimated potential:** _TODO_
-- **Transfer to the rest of Switzerland:** _TODO_
+- **Data split:** we split training and validation by roof surface, not by building. 109 of the 392 validation roofs belong to a building
+  that is also in the training data, so the validation results may be too optimistic. The test results are not affected.
+- **Label quality:** we labeled the images ourselves, and small or dark roofs were hard to judge. We agree on 96 % of the random roofs,
+  but much less often on the roofs where the model was wrong.
+- **Small test sample:** the test data has only 98 PV roofs. The corrected values for Pully are very uncertain: only 5 PV roofs come
+  from the "other" pool, and each of them counts for about 44 roofs.
+- **Typical errors of the model:** false alarms often come from PV on a neighbouring roof, roof windows or dark roofs with regular lines.
+  Missed roofs often have only a few modules.
+- **Age of the aerial images:** the images are from 2025 (Uznach) and 2023 (Pully). Newer PV plants are missing, so some roofs that look free
+  already have PV today.
+- **Estimated potential:** the model finds more PV than we estimated from our labels (Uznach 9.8 % vs. 7.2 %, Pully 5.7 % vs. 3.9 %).
+  A roof with only a few modules counts as completely used, and the possible production assumes that the whole roof surface is used.
+- **Transfer to the rest of Switzerland:** we only trained and tested in four municipalities. Other regions, for example mountain villages
+  or big cities, can look different, so the model should be tested there first.
 
 ---
 
