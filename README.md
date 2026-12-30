@@ -308,6 +308,8 @@ The validation data has only 55 PV roofs and we used 3 seeds, so small differenc
   already have PV today.
 - **Estimated potential:** the model finds more PV than we estimated from our labels (Uznach 9.8 % vs. 7.2 %, Pully 5.7 % vs. 3.9 %).
   A roof with only a few modules counts as completely used, and the possible production assumes that the whole roof surface is used.
+- **Reproducibility:** running notebook 09 again on another computer gave slightly different results for the stretched images
+  (PR-AUC 0.944 instead of 0.937), probably because of a different Pillow version. All padding results were identical.
 - **Transfer to the rest of Switzerland:** we only trained and tested in four municipalities. Other regions, for example mountain villages
   or big cities, can look different, so the model should be tested there first.
 
