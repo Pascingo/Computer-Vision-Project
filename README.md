@@ -275,7 +275,7 @@ The validation data has only 55 PV roofs and we used 3 seeds, so small differenc
 
 | Municipality | AUC | PR-AUC | Precision | Recall | F1 | Precision (real PV share) | Recall (real PV share) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Uznach | 0.987 ± 0.001 | 0.919 ± 0.002 | 0.632 ± 0.034 | 0.944 ± 0.027 | 0.756 ± 0.017 | 0.618 ± 0.039 | 0.923 ± 0.022 |
+| Uznach | 0.987 ± 0.001 | 0.919 ± 0.002 | 0.632 ± 0.034 | 0.944 ± 0.027 | 0.756 ± 0.017 | 0.618 ± 0.039 | 0.924 ± 0.022 |
 | Pully | 0.971 ± 0.003 | 0.881 ± 0.005 | 0.780 ± 0.013 | 0.821 ± 0.000 | 0.800 ± 0.007 | 0.520 ± 0.053 | 0.547 ± 0.065 |
 | Both | 0.976 ± 0.002 | 0.883 ± 0.003 | 0.703 ± 0.026 | 0.874 ± 0.012 | 0.779 ± 0.012 | – | – |
 
@@ -308,11 +308,14 @@ The validation data has only 55 PV roofs and we used 3 seeds, so small differenc
   already have PV today.
 - **Estimated potential:** the model finds more PV than we estimated from our labels (Uznach 9.8 % vs. 7.2 %, Pully 5.7 % vs. 3.9 %).
   A roof with only a few modules counts as completely used, and the possible production assumes that the whole roof surface is used.
-- **Reproducibility:** running notebook 09 again on another computer gave slightly different results for the stretched images
-  (PR-AUC 0.944 instead of 0.937), probably because of a different Pillow version. All padding results were identical.
 - **Transfer to the rest of Switzerland:** we only trained and tested in four municipalities. Other regions, for example mountain villages
   or big cities, can look different, so the model should be tested there first.
-
+- **Reproducibility:** we ran the notebooks on two computers with different versions of the BFE register, which is updated regularly.
+  The number of PV plants therefore differs (e.g. Rapperswil-Jona 706 vs. 723, Lutry 449 vs. 458; the notebooks show the newer version).
+  This does not affect the model: the selected roofs and our labels are stored in git, so both computers used the same images.
+  The test predictions were identical, and only the values corrected for the real PV share changed slightly (by less than 0.001).
+  The only difference in training was in notebook 09, for the stretched images (PR-AUC 0.944 instead of 0.937). We don't know the
+  reason. The final model uses padding and is not affected.
 ---
 
 ## 6. Repository Structure
